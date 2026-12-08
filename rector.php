@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Rector\Configuration\RectorConfigBuilder;
 
 /** @var RectorConfigBuilder $rectorConfig */
-$rectorConfig = require __DIR__.'/vendor/rapidez/coding-standards/rector.php';
+$rectorConfig = require __DIR__ . '/vendor/rapidez/coding-standards/rector.php';
 
 $rectorConfig->withPaths([
-    __DIR__.'/src',
+    __DIR__ . '/src',
 ]);
 
 /** Define additional rules here

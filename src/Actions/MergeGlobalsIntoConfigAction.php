@@ -88,7 +88,7 @@ class MergeGlobalsIntoConfigAction
             ->filter(fn ($row): bool => is_array($row) && filled($row['stem'] ?? null))
             ->all();
 
-        return array_values($this->grid($rows, 'word', fn (array $row, string $word): string => $word.' => '.trim((string) $row['stem'])));
+        return array_values($this->grid($rows, 'word', fn (array $row, string $word): string => $word . ' => ' . trim((string) $row['stem'])));
     }
 
     /**

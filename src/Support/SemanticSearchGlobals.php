@@ -41,6 +41,6 @@ class SemanticSearchGlobals
 
     protected static function cacheKey(string $site): string
     {
-        return 'statamic-semantic-search-'.$site;
+        return 'statamic-semantic-search-' . $site;
     }
 }

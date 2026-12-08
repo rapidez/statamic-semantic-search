@@ -32,12 +32,12 @@ class StatamicSemanticSearchServiceProvider extends AddonServiceProvider
     public function bootAddon(): void
     {
         // Only used when the project has no resources/blueprints/globals/semantic_search.yaml
-        app(BlueprintRepository::class)->setFallback('globals.'.SemanticSearchGlobals::HANDLE, fn (): Blueprint => BlueprintFacade::make()->setContents(
-            YAML::file(__DIR__.'/../resources/blueprints/globals/semantic_search.yaml')->parse()
+        app(BlueprintRepository::class)->setFallback('globals.' . SemanticSearchGlobals::HANDLE, fn (): Blueprint => BlueprintFacade::make()->setContents(
+            YAML::file(__DIR__ . '/../resources/blueprints/globals/semantic_search.yaml')->parse()
         ));
 
         $this->publishes([
-            __DIR__.'/../resources/blueprints/globals/semantic_search.yaml' => resource_path('blueprints/globals/semantic_search.yaml'),
+            __DIR__ . '/../resources/blueprints/globals/semantic_search.yaml' => resource_path('blueprints/globals/semantic_search.yaml'),
         ], 'rapidez-statamic-semantic-search-blueprint');
 
         $this->bootFilters();

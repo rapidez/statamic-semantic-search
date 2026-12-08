@@ -74,7 +74,7 @@ class GlobalsHookTest extends TestCase
     #[Test]
     public function it_supplies_the_blueprint_of_the_package(): void
     {
-        $blueprint = Blueprint::find('globals.'.SemanticSearchGlobals::HANDLE);
+        $blueprint = Blueprint::find('globals.' . SemanticSearchGlobals::HANDLE);
 
         $this->assertSame('Scale', $blueprint->field('scale')->display());
         $this->assertSame('grid', $blueprint->field('boost_attributes')->type());
