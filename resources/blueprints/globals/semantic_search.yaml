@@ -1,0 +1,235 @@
+title: 'Semantic search'
+tabs:
+  search:
+    display: Search
+    sections:
+      -
+        display: 'Semantic search'
+        instructions: 'Changes on this tab apply immediately, a reindex is not necessary. Leave empty to use the default values.'
+        fields:
+          -
+            handle: k
+            field:
+              type: integer
+              display: 'Number of nearest products'
+              instructions: 'Semantic search gives the products that are nearest in meaning to the search term. This is the number of products that it uses. The scores are different for each search term. Thus only a minimum score removes good results for some search terms, and lets noise through for other search terms. Example: 30.'
+              localizable: true
+              min: 1
+          -
+            handle: min_score
+            field:
+              type: float
+              display: 'Minimum score'
+              instructions: 'Like other AI tools, semantic search always gives an answer, also when the answer is possibly not correct. Each result has a relevance (certainty) score. Semantic search results below this minimum score are removed. A product can still be found when the normal search finds it. Each model has its own range of scores. Example: 0.75.'
+              localizable: true
+          -
+            handle: scale
+            field:
+              type: integer
+              display: Scale
+              instructions: 'How much the semantic search score counts in the relevance calculation. Too high: semantic search pushes away the results that Elasticsearch finds relevant. Too low: semantic search has little effect, the products are still shown but further down the list. Example: 800.'
+              localizable: true
+              min: 0
+      -
+        display: Weights
+        instructions: 'Weights of the "virtual attributes" that semantic search makes. This works the same as the search weight of the attributes in Magento.'
+        fields:
+          -
+            handle: language_field_weight
+            field:
+              type: float
+              display: 'Weight of the product name (language processing)'
+              instructions: 'Weight of the product name after language processing: plural becomes singular ("bikes" → "bike") and stop words ("the", "a") are removed. Thus "bikes" also finds products with "bike" in the name. Example: 8.'
+              localizable: true
+          -
+            handle: compound_heads_weight
+            field:
+              type: float
+              display: 'Weight of the last part of a compound word'
+              instructions: 'Weight of the last part of a compound word in the product name, for example "stadsfiets" → fiets, "fietsslot" → slot, "kinderhelm" → helm. The relevance then puts more emphasis on fiets, slot or helm. "Fietsslot" (bike lock) is a good example: you do not expect bikes first, but "fiets" (bike) is in the search term. Example: 6.'
+              localizable: true
+          -
+            handle: compound_modifiers_weight
+            field:
+              type: float
+              display: 'Weight of the first part of a compound word'
+              instructions: 'Weight of the first part of a compound word, when that part is also in the word list: "kinder" from "kinderhelm". Thus "kinder helm" also finds "kinderhelm". This is separate from the last part: a "fietstas" (bike bag) is not a "fiets" (bike). Example: 3.'
+              localizable: true
+          -
+            handle: product_type_weight
+            field:
+              type: float
+              display: 'Weight of the product type'
+              instructions: 'Weight of the product type field. This field contains the values of the "Product type attributes" (Index tab) and the names of the categories of the product, except the excluded categories: what the product really is. Example: 10.'
+              localizable: true
+          -
+            handle: category_weight
+            field:
+              type: integer
+              display: 'Weight of the category'
+              instructions: 'Weight of the category names. It only applies when all words of the search term are in one category name. Thus a product in the category "Women''s bikes" is above an accessory when you search for "bike". Example: 8.'
+              localizable: true
+              min: 0
+          -
+            handle: product_type_boost_factor
+            field:
+              type: integer
+              display: 'Product type boost factor'
+              instructions: 'When all words of the search term are in the product type field, or in one category name, the relevance is multiplied by this factor. With factor 2 the product becomes two times as relevant as the other products. Example: 3.'
+              localizable: true
+              min: 1
+          -
+            handle: boost_attributes
+            field:
+              type: grid
+              display: 'Boost attributes'
+              instructions: 'Multiply the relevance of products that have a value for this attribute with the factor, for example ebike_type with factor 2. A search for a brand then shows the bikes before the parts of that brand. A search for an accessory usually still finds the accessories first, because their normal search score is much higher. Example: ebike_type with factor 2.'
+              localizable: true
+              mode: table
+              fields:
+                -
+                  handle: attribute
+                  field:
+                    type: belongs_to
+                    resource: product_attribute
+                    create: false
+                    mode: select
+                    display: Attribute
+                -
+                  handle: factor
+                  field:
+                    type: float
+                    display: Factor
+      -
+        display: Options
+        fields:
+          -
+            handle: join_query_words
+            field:
+              type: toggle
+              display: 'Join the search words'
+              instructions: 'Also search for the search term without spaces, so that a typing error like "bak fiets" still finds "bakfiets".'
+              localizable: true
+              default: true
+          -
+            handle: exact_numbers
+            field:
+              type: toggle
+              display: 'Exact numbers'
+              instructions: 'No typing error correction when the search term contains a number. If not, "e-u4" also finds "e-u1".'
+              localizable: true
+              default: true
+  index:
+    display: Index
+    sections:
+      -
+        display: 'Product type'
+        instructions: 'Changes on this tab only apply after a full reindex of the products. Leave empty to use the default values.'
+        fields:
+          -
+            handle: product_type_attributes
+            field:
+              type: has_many
+              resource: product_attribute
+              create: false
+              mode: select
+              display: 'Product type attributes'
+              instructions: 'The attributes that tell what a product is. These get an extra boost in relevance. The category names are also used, next to these attributes. Example: bike_type, ebike_type, frame_type_filter.'
+              localizable: true
+          -
+            handle: product_type_excluded_category_prefixes
+            field:
+              type: has_many
+              resource: category
+              create: false
+              mode: select
+              display: 'Excluded categories'
+              instructions: 'The product type is not taken from these categories and their subcategories. For example marketing collections that do not tell what the product is. Example: Collecties.'
+              localizable: true
+      -
+        display: 'Semantic search content'
+        fields:
+          -
+            handle: content_attributes
+            field:
+              type: grid
+              display: 'Content attributes'
+              instructions: 'The attributes in the "content" field that semantic search processes. Semantic search has its full effect on these attributes. The product name and the categories are always at the start of the text. The label is in front of the value in the text, for example "Brand: Gazelle". The sequence is important: the model cuts long texts, thus put the most important attributes at the top. Example: Merk: brand, Serie: serie, Type fiets: bike_type, Type e-bike: ebike_type, Framevorm: frame_type_filter, Kleur: supplier_color, Motor: engine_position, Versnellingen: gear_hub_type, Remmen: brake_type1, Framemateriaal: frame_material, Lichaamslengte: lichaamslengte_reeks.'
+              localizable: true
+              mode: table
+              fields:
+                -
+                  handle: label
+                  field:
+                    type: text
+                    display: Label
+                -
+                  handle: attribute
+                  field:
+                    type: belongs_to
+                    resource: product_attribute
+                    create: false
+                    mode: select
+                    display: Attribute
+          -
+            handle: content_description_attribute
+            field:
+              type: belongs_to
+              resource: product_attribute
+              create: false
+              mode: select
+              display: 'Description attribute'
+              instructions: 'The attribute that contains the description of the product. It is added at the end of the content attributes. Example: description.'
+              localizable: true
+          -
+            handle: content_description_length
+            field:
+              type: integer
+              display: 'Description length'
+              instructions: 'The maximum number of characters of the description in the content. Example: 500.'
+              localizable: true
+              min: 0
+      -
+        display: 'Word lists'
+        instructions: 'The stemmer corrections and the extra last parts of compound words.'
+        fields:
+          -
+            handle: stemmer_overrides
+            field:
+              type: grid
+              display: 'Stemmer corrections'
+              instructions: 'Words that the default "stemmer" gets wrong. A stemmer changes plural to singular. For example, it can think that the Dutch "fiets" is a plural and change it to "fiet". This is not correct. Example: fiets → fiets, fietsen → fiets, batterijen → batterij, kettingsloten → kettingslot.'
+              localizable: true
+              mode: table
+              fields:
+                -
+                  handle: word
+                  field:
+                    type: text
+                    display: Word
+                    validate:
+                      - required
+                -
+                  handle: stem
+                  field:
+                    type: text
+                    display: Stem
+                    validate:
+                      - required
+          -
+            handle: decompound_words
+            field:
+              type: list
+              display: 'Extra last parts of compound words'
+              instructions: 'A manual list of the last parts of compound words. It is added to the generated list. These words are searched at the end of the words in the product name and added to the "compound heads" of the product. Set the weight of these at "Weight of the last part of a compound word". For example: with "helm", "Urban Iki Kinderhelm" and "Cube Pathos Crosshelm" get the compound head helm. Thus they get a good relevance when you search for helm. Example: dames, heren, meisjes, helm.'
+              localizable: true
+          -
+            handle: decompound_source_attributes
+            field:
+              type: has_many
+              resource: product_attribute
+              create: false
+              mode: select
+              display: 'Source attributes of the word list'
+              instructions: 'semantic search makes a word list to split compound words (damesfiets → dames fiets). These are the attributes in which it searches for these words. The category names of level 2 and 3 are always added. After a change, generate the word list again and then reindex. Example: name, bike_type, ebike_type, frame_type, supplier_color.'
+              localizable: true

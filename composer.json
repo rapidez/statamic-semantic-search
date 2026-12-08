@@ -1,45 +1,65 @@
 {
-    "name": ":vendor_slug/:package_slug",
-    "description": ":package_description",
+    "name": "rapidez/statamic-semantic-search",
+    "description": "Manage the Rapidez semantic search settings with Statamic globals",
     "keywords": [
         "rapidez",
-        ":package_slug"
+        "semantic-search",
+        "statamic"
     ],
-    "homepage": "https://github.com/:vendor_slug/:package_slug",
+    "homepage": "https://github.com/rapidez/statamic-semantic-search",
     "license": "GPL-3.0-or-later",
     "authors": [
         {
-            "name": ":author_name",
-            "email": "author@domain.com",
+            "name": "indy koning",
+            "email": "indy@justbetter.nl",
             "role": "Developer"
         }
     ],
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
-        "php": "^8.2",
-        "rapidez/core": "^5.0"
+        "php": "^8.4",
+        "rapidez/semantic-search": "*",
+        "rapidez/statamic": "^8.1",
+        "statamic-rad-pack/runway": "^9.6",
+        "statamic/cms": "^6.26",
+        "tormjens/eventy": "~0.8"
     },
     "autoload": {
         "psr-4": {
-            "VendorName\\Skeleton\\": "src"
+            "Rapidez\\StatamicSemanticSearch\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Rapidez\\StatamicSemanticSearch\\Tests\\": "tests"
         }
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "pixelfear/composer-dist-plugin": true,
+            "rapidez/composer-template-diff-plugin": true
         }
     },
     "extra": {
+        "statamic": {
+            "name": "Rapidez Semantic Search",
+            "description": "Manage the Rapidez semantic search settings with Statamic globals"
+        },
         "laravel": {
             "providers": [
-                "VendorName\\Skeleton\\SkeletonServiceProvider"
+                "Rapidez\\StatamicSemanticSearch\\StatamicSemanticSearchServiceProvider"
             ]
         }
     },
     "require-dev": {
+        "driftingly/rector-laravel": "^2.7",
         "larastan/larastan": "^3.9",
-        "rapidez/coding-standards": "^1.0"
+        "laravel/pint": "^1.32",
+        "orchestra/testbench": "^10.8|^11.3",
+        "rapidez/coding-standards": "^1.0",
+        "rector/rector": "^2.8"
     }
 }
