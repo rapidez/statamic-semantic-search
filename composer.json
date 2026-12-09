@@ -59,7 +59,7 @@
         "larastan/larastan": "^3.9",
         "laravel/pint": "^1.32",
         "orchestra/testbench": "^10.8|^11.3",
-        "rapidez/coding-standards": "^1.0",
+        "rapidez/coding-standards": "^1.0.2",
         "rector/rector": "^2.8"
     }
 }
