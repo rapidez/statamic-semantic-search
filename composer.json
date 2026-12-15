@@ -19,7 +19,7 @@
     "prefer-stable": true,
     "require": {
         "php": "^8.4",
-        "rapidez/semantic-search": "*",
+        "rapidez/semantic-search": "^1.0",
         "rapidez/statamic": "^8.1",
         "statamic-rad-pack/runway": "^9.6",
         "statamic/cms": "^6.26",
